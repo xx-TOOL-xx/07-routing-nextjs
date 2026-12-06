@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { fetchNoteById } from "@/lib/api";
+import { fetchNoteById } from "@/lib/api/notes";
 import { formatDate } from "@/lib/formatDate";
+import { ALL_NOTES_FILTER } from "@/lib/constants";
 import css from "./NoteDetails.module.css";
 
 export default function NoteDetailsClient() {
@@ -51,6 +53,12 @@ export default function NoteDetailsClient() {
               : `Created: ${formatDate(note.createdAt)}`}
           </p>
         </div>
+        <Link
+          href={`/notes/filter/${ALL_NOTES_FILTER}`}
+          className={css.backBtn}
+        >
+          ← Back to notes
+        </Link>
       </div>
     </main>
   );
