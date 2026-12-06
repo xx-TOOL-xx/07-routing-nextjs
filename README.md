@@ -66,16 +66,17 @@ app/
 ├── layout.tsx (with @modal), page.tsx, not-found.tsx, loading.tsx
 ├── @modal/   default.tsx, [...catchAll]/, (.)notes/[id]/ (NotePreview)
 └── notes/
-    ├── page.tsx (redirect), error.tsx, NoteDetails.client.tsx, [id]/
+    ├── page.tsx (redirect)
+    ├── [id]/      page.tsx, NoteDetails.client.tsx, error.tsx
     └── filter/
         ├── layout.tsx, LayoutNotes.module.css
         ├── @sidebar/  default.tsx, SidebarNotes.tsx
-        └── [...slug]/ page.tsx, Notes.client.tsx
+        └── [...slug]/ page.tsx, Notes.client.tsx, error.tsx
 components/   Header, Footer, TanStackProvider, NoteList, NoteForm, Modal,
               Pagination, SearchBox
-lib/api/      api.ts (axios instance), notes.ts (fetchNotes with tag,
-              fetchNoteById, createNote, deleteNote)
-lib/          constants.ts (tags, page size), formatDate.ts
+lib/          api.ts (axios instance, fetchNotes with tag, fetchNoteById,
+              createNote, deleteNote), constants.ts (tags, page size),
+              formatDate.ts
 types/        note.ts
 ```
 
