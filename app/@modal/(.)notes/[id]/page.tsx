@@ -10,9 +10,13 @@ import NotePreview from "./NotePreview.client";
  * Intercepts /notes/[id] during client-side navigation: the note opens in a
  * modal over the current list instead of replacing the page.
  */
+interface NotePreviewModalProps {
+  params: Promise<{ id: string }>;
+}
+
 export default async function NotePreviewModal({
   params,
-}: PageProps<"/notes/[id]">) {
+}: NotePreviewModalProps) {
   const { id } = await params;
   const queryClient = new QueryClient();
 

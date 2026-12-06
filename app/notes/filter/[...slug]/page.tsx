@@ -15,9 +15,11 @@ export const dynamic = "force-dynamic";
 const isNoteTag = (value: string): value is NoteTag =>
   (NOTE_TAGS as string[]).includes(value);
 
-export default async function FilteredNotes({
-  params,
-}: PageProps<"/notes/filter/[...slug]">) {
+interface FilteredNotesProps {
+  params: Promise<{ slug: string[] }>;
+}
+
+export default async function FilteredNotes({ params }: FilteredNotesProps) {
   const { slug } = await params;
   const filter = slug[0];
 
