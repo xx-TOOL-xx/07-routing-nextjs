@@ -32,7 +32,7 @@ Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run format`.
 | Route                 | What it shows                                                               |
 | --------------------- | --------------------------------------------------------------------------- |
 | `/`                   | about NoteHub                                                               |
-| `/notes`              | redirects to `/notes/filter/all`                                            |
+| `/notes`              | redirects to `/notes/filter/all` (a redirect in `next.config.ts`)           |
 | `/notes/filter/all`   | all notes, with search, pagination and "Create note +"                      |
 | `/notes/filter/{tag}` | the notes with one tag: `Todo`, `Work`, `Personal`, `Meeting`, `Shopping`   |
 | `/notes/[id]`         | from a link inside the app: a preview modal; opened directly: the full page |
@@ -66,7 +66,6 @@ app/
 ├── layout.tsx (with @modal), page.tsx, not-found.tsx, loading.tsx
 ├── @modal/   default.tsx, [...catchAll]/, (.)notes/[id]/ (NotePreview)
 └── notes/
-    ├── page.tsx (redirect)
     ├── [id]/      page.tsx, NoteDetails.client.tsx, error.tsx
     └── filter/
         ├── layout.tsx, LayoutNotes.module.css
