@@ -1,20 +1,17 @@
-# 06-notehub-nextjs
+# 07-routing-nextjs
 
-Homework 6 for the "React and client-side SPA architecture" course: the NoteHub
-notes app from homework 5, moved to Next.js (App Router). It now has several
-pages, renders the notes list and the note details on the server and keeps the
-interactive parts (search, pagination, creating and deleting notes) on the
-client.
+Homework 7 for the "React and client-side SPA architecture" course: the
+Next.js NoteHub app from homework 6 with advanced App Router routing — a
+not-found page, filtering notes by tag through parallel routes and a note
+preview in a modal through intercepting routes.
 
 Live demo: VERCEL_URL
 
 ## Stack
 
 - Next.js 16 (App Router), React 19, TypeScript
-- TanStack Query: prefetch on the server, cache hydration on the client,
-  mutations with cache invalidation
-- `axios` for the NoteHub API, Formik + Yup for the note form, `use-debounce`,
-  `react-paginate`, `react-hot-toast`
+- TanStack Query (server prefetch + hydration, client queries and mutations)
+- `axios`, Formik + Yup, `use-debounce`, `react-paginate`, `react-hot-toast`
 - CSS Modules and `modern-normalize`; ESLint and Prettier
 
 ## Running locally
@@ -30,66 +27,58 @@ npm run dev
 
 Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run format`.
 
-The token is read from `process.env.NEXT_PUBLIC_NOTEHUB_TOKEN`. Next.js inlines
-`NEXT_PUBLIC_` variables into the bundle at build time, so on Vercel it is set
-as a project environment variable before deploying.
+## Routing
 
-## Routes
+| Route                 | What it shows                                                               |
+| --------------------- | --------------------------------------------------------------------------- |
+| `/`                   | about NoteHub                                                               |
+| `/notes`              | redirects to `/notes/filter/all`                                            |
+| `/notes/filter/all`   | all notes, with search, pagination and "Create note +"                      |
+| `/notes/filter/{tag}` | the notes with one tag: `Todo`, `Work`, `Personal`, `Meeting`, `Shopping`   |
+| `/notes/[id]`         | from a link inside the app: a preview modal; opened directly: the full page |
+| anything else         | "404 - Page not found" (`app/not-found.tsx`)                                |
 
-| Route         | Rendering                             | Content                                        |
-| ------------- | ------------------------------------- | ---------------------------------------------- |
-| `/`           | static                                | what NoteHub is                                |
-| `/notes`      | server, on every request, then client | the notes list with search, pagination, create |
-| `/notes/[id]` | server, on demand, then client        | the details of one note                        |
+### Filtering by tag: parallel routes
 
-`Header` (links to Home and Notes) and `Footer` (developer contacts) are part
-of the root layout, so every page has them. `TanStackProvider` wraps the whole
-app in a `QueryClientProvider`.
+`app/notes/filter/layout.tsx` renders two slots side by side: `@sidebar`
+(the tag menu, `SidebarNotes`) and `children` (the notes). The notes come from
+the catch-all route `app/notes/filter/[...slug]/page.tsx`. A click on a tag
+changes the URL and only the notes slot; the menu and the rest of the page
+stay as they are. The backend has no `all` tag and no endpoint for the list of
+tags, so the list is defined in `lib/constants.ts` and the `all` filter simply
+sends no `tag` parameter. An unknown tag shows the 404 page.
 
-### `/notes`
+### Note preview: intercepting routes
 
-`app/notes/page.tsx` is a Server Component. It creates a `QueryClient`,
-prefetches the first page of notes under the same key the client uses
-(`["notes", 1, ""]`) and passes the dehydrated cache to `HydrationBoundary`.
-`Notes.client.tsx` then reads that cache with `useQuery`, so the first page
-arrives in the server HTML and needs no extra request. Search (debounced),
-pagination, the "Create note +" modal and deleting work on the client as in
-homework 5. The route is forced to be dynamic, because the list changes with
-every created or deleted note.
-
-### `/notes/[id]`
-
-`app/notes/[id]/page.tsx` awaits the route `params`, prefetches the note with
-`fetchNoteById` and hydrates it. `NoteDetails.client.tsx` takes the `id` with
-`useParams()` and renders the note, or "Loading, please wait..." /
-"Something went wrong." A missing note (4xx) is not retried. Dates are printed
-in UTC, so the server and the browser render the same text.
-
-### Loading and errors
-
-- `app/loading.tsx` shows "Loading, please wait..." for every route.
-- `app/notes/error.tsx`: "Could not fetch the list of notes." with the error
-  message. The list query uses `throwOnError`, so a failed client request
-  also lands here.
-- `app/notes/[id]/error.tsx`: "Could not fetch note details." with the error
-  message.
+The root layout has a `@modal` slot. During client-side navigation,
+`app/@modal/(.)notes/[id]/page.tsx` intercepts `/notes/[id]`: it prefetches the
+note on the server and shows `NotePreview` inside `Modal` over the current
+list, which stays in the background. Closing the modal (a backdrop click,
+Escape or "← Back") calls `router.back()`, so you return to the exact filter you
+came from, e.g. `/notes/filter/Work`. Opening `/notes/[id]` directly (or
+refreshing) renders the full note page instead. `@modal/default.tsx` and
+`@modal/[...catchAll]` render nothing when no note is open.
 
 ## Structure
 
 ```
 app/
-├── layout.tsx, page.tsx, loading.tsx, globals.css, Home.module.css
+├── layout.tsx (with @modal), page.tsx, not-found.tsx, loading.tsx
+├── @modal/   default.tsx, [...catchAll]/, (.)notes/[id]/ (NotePreview)
 └── notes/
-    ├── page.tsx, Notes.client.tsx, error.tsx, NotesPage.module.css
-    ├── NoteDetails.client.tsx, NoteDetails.module.css
-    └── [id]/page.tsx, [id]/error.tsx
+    ├── page.tsx (redirect), error.tsx, NoteDetails.client.tsx, [id]/
+    └── filter/
+        ├── layout.tsx, LayoutNotes.module.css
+        ├── @sidebar/  default.tsx, SidebarNotes.tsx
+        └── [...slug]/ page.tsx, Notes.client.tsx
 components/   Header, Footer, TanStackProvider, NoteList, NoteForm, Modal,
-              Pagination, SearchBox (each in its own folder with a CSS module)
-lib/          api.ts (fetchNotes, fetchNoteById, createNote, deleteNote),
-              constants.ts, formatDate.ts
-types/        note.ts (Note, NoteTag, NewNote)
+              Pagination, SearchBox
+lib/api/      api.ts (axios instance), notes.ts (fetchNotes with tag,
+              fetchNoteById, createNote, deleteNote)
+lib/          constants.ts (tags, page size), formatDate.ts
+types/        note.ts
 ```
 
 The styles come from the course's
 [react-notehub-styles](https://github.com/goitacademy/react-notehub-styles)
-repository (branch `hw-06`).
+repository (branch `hw-07`).
