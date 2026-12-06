@@ -4,8 +4,9 @@ import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 import { Toaster } from "react-hot-toast";
-import { fetchNotes } from "@/lib/api";
-import { NOTES_PER_PAGE } from "@/lib/constants";
+import { fetchNotes } from "@/lib/api/notes";
+import { ALL_NOTES_FILTER, NOTES_PER_PAGE } from "@/lib/constants";
+import type { NoteTag } from "@/types/note";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
 import NoteList from "@/components/NoteList/NoteList";
@@ -15,7 +16,12 @@ import css from "./NotesPage.module.css";
 
 const SEARCH_DELAY_MS = 400;
 
-export default function NotesClient() {
+interface NotesClientProps {
+  /** The tag to show; undefined shows the notes of every tag. */
+  tag?: NoteTag;
+}
+
+export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState(1);
   // What the user is typing, and the search actually sent to the backend.
   const [searchText, setSearchText] = useState("");
@@ -23,8 +29,8 @@ export default function NotesClient() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["notes", page, search],
-    queryFn: () => fetchNotes({ page, perPage: NOTES_PER_PAGE, search }),
+    queryKey: ["notes", tag ?? ALL_NOTES_FILTER, page, search],
+    queryFn: () => fetchNotes({ page, perPage: NOTES_PER_PAGE, search, tag }),
     // Keep the current page on screen while the next one loads.
     placeholderData: keepPreviousData,
     // A failed request is shown by the route's error.tsx.
