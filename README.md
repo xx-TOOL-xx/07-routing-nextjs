@@ -5,7 +5,7 @@ Next.js NoteHub app from homework 6 with advanced App Router routing — a
 not-found page, filtering notes by tag through parallel routes and a note
 preview in a modal through intercepting routes.
 
-Live demo: VERCEL_URL
+Live demo: https://07-routing-nextjs-pearl-six.vercel.app
 
 ## Stack
 
